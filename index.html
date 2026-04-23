@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ucapan Ulang Tahun</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --gold: #ffd369;
+    --dark: #070b14;
+    --glass: rgba(255, 255, 255, 0.05);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Quicksand',sans-serif; }
+
+body {
+    background: var(--dark);
+    color:#fff;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* BACKGROUND ORNAMENT */
+.bg-decor {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #1b2735 0%, #070b14 100%);
+}
+
+.float-item {
+    position: absolute;
+    color: var(--gold);
+    opacity: 0.2;
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(10deg); }
+}
+
+/* CUSTOM CURSOR TRACKING */
+#cursor-blur {
+    position: fixed;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(255, 211, 105, 0.1), transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    will-change: transform;
+}
+
+/* MUSIC BUTTON */
+.music-btn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 1000;
+
+    padding: 8px 12px;
+    border-radius: 999px;
+
+    border: 1px solid var(--gold);
+    background: rgba(0,0,0,0.35);
+    color: var(--gold);
+
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+
+    font-size: 14px;
+    line-height: 1;
+
+    width: auto;
+    white-space: nowrap;
+}
+.music-btn:hover {
+    background: var(--gold);
+    color: var(--dark);
+    box-shadow: 0 0 15px var(--gold);
+}
+
+/* CARD & HOVER EFFECTS */
+.card {
+    background: var(--glass);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 25px;
+    border-radius: 20px;
+    margin: 15px auto;
+    transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    backdrop-filter: blur(10px);
+    width: min(95%, 450px);
+    text-align: center;
+}
+
+.card:hover {
+    transform: translateY(-8px) scale(1.02);
+    border-color: var(--gold);
+    box-shadow: 0 10px 30px rgba(255, 211, 105, 0.1);
+}
+
+/* PAGE LOGIC */
+.page {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 20px; opacity: 0; pointer-events: none;
+    transition: 0.8s ease;
+}
+
+.page.active { opacity: 1; pointer-events: auto; }
+
+#page2 { overflow-y: auto; display: block; padding: 100px 20px 40px; }
+
+/* INPUT & BUTTON */
+input {
+    width: 100%; padding: 15px; margin-bottom: 10px;
+    border-radius: 12px; border: 1px solid var(--gold);
+    background: rgba(0,0,0,0.5); color: #fff; text-align: center;
+}
+
+button {
+    width: 100%; padding: 15px; border: none; border-radius: 12px;
+    background: var(--gold); color: var(--dark);
+    font-weight: 700; cursor: pointer; transition: 0.3s;
+}
+
+button:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--gold); }
+
+/* GALERI INFINITE (NO JEDA) */
+.gallery-container {
+    width: 100%;
+    overflow: hidden;
+    margin-top: 20px;
+    mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+}
+
+.gallery-track {
+    display: flex;
+    gap: 20px;
+    width: max-content;
+    animation: infiniteScroll 20s linear infinite;
+}
+
+.gallery-item {
+    width: 150px; height: 180px; flex-shrink: 0;
+    border-radius: 15px; overflow: hidden;
+    border: 2px solid rgba(255,211,105,0.2);
+    transition: 0.3s;
+}
+
+.gallery-item:hover { transform: scale(1.1) rotate(3deg); border-color: var(--gold); }
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+
+@keyframes infiniteScroll {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* MODAL */
+.modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+    display: none; align-items: center; justify-content: center; z-index: 10001;
+}
+
+.modal-box {
+    background: #141928; padding: 30px; border-radius: 25px;
+    border: 1px solid var(--gold); text-align: center; width: min(90%, 350px);
+}
+</style>
+</head>
+<body>
+
+<div class="bg-decor">
+    <div class="float-item" style="top:15%; left:10%; font-size:2rem;">✨</div>
+    <div class="float-item" style="top:25%; right:15%; animation-delay:2s; font-size:1.5rem;">🌙</div>
+    <div class="float-item" style="bottom:20%; left:20%; animation-delay:4s; font-size:2.5rem;">⭐</div>
+</div>
+
+<div id="cursor-blur"></div>
+
+<button class="music-btn" onclick="toggleMusic()" id="musicBtn">🎵 Play Music</button>
+
+<audio id="bgmusic" loop>
+    <source src="WhatsApp Audio 2026-04-23 at 17.20.24.mpeg" type="audio/mpeg">
+</audio>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page1">
+    <h1 style="color:var(--gold); font-size: 2.5rem; margin-bottom: 20px;">Special Gift 🎁</h1>
+    <div class="card">
+        <input id="name" placeholder="Nama Kamu" autocomplete="off">
+        <input id="age" placeholder="Usia" type="number">
+        <button onclick="startApp()">Buka Hadiah ✨</button>
+    </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 id="title" style="color:var(--gold)"></h1>
+        <p id="sub" style="font-size: 1.2rem; opacity: 0.8;"></p>
+    </div>
+
+    <div id="wish-container" style="max-width: 500px; margin: 0 auto;"></div>
+
+    <div class="card" id="galleryCard" style="display:none; width: 100%; max-width: 600px;">
+        <p style="color:var(--gold); font-weight: bold; margin-bottom: 15px;">📸 Galeri Indah</p>
+        <div class="gallery-container">
+            <div class="gallery-track" id="track">
+                <!-- Foto 1-5 -->
+                <div class="gallery-item"><img src="WhatsApp Image 2026-04-23 at 17.39.38.jpeg"></div>
+                <div class="gallery-item"><img src="WhatsApp Image 2026-04-23 at 17.39.996.jpeg"></div>
+                <div class="gallery-item"><img src="WhatsApp Image 2026-04-23 at 17.39.26.jpeg"></div>
+                <div class="gallery-item"><img src="WhatsApp Image 2026-04-23 at 17.39.36.jpeg"></div>
+                <div class="gallery-item"><img src="WhatsApp Image 2026-04-23 at 17.39.57.jpeg"></div>
+            </div>
+        </div>
+        <button onclick="openAamiin()" style="margin-top: 20px;">Aamiinkan Doa 🤲</button>
+    </div>
+</div>
+
+<!-- MODALS -->
+<div id="musicModal" class="modal">
+    <div class="modal-box">
+        <h2 style="color:var(--gold)">Aktifkan Musik?</h2>
+        <p style="margin: 15px 0; opacity: 0.7;">Disarankan menyalakan musik untuk suasana terbaik.</p>
+        <button onclick="confirmMusic()">Ya, Lanjutkan!</button>
+    </div>
+</div>
+
+<div id="aamiinModal" class="modal">
+    <div class="modal-box">
+        <h2 style="color:var(--gold)">🤲 Aamiin</h2>
+        <p style="margin: 15px 0; opacity: 0.7;">Semoga Allah mengijabah doa-doamu. ✨</p>
+        <button onclick="closeAamiin()">Tutup</button>
+    </div>
+</div>
+
+<script>
+/* Cursor Tracking */
+const blur = document.getElementById('cursor-blur');
+let curX = 0, curY = 0, tgtX = 0, tgtY = 0;
+
+document.addEventListener('mousemove', (e) => {
+    tgtX = e.clientX;
+    tgtY = e.clientY;
+});
+
+function updateCursor() {
+    curX += (tgtX - curX) * 0.1;
+    curY += (tgtY - curY) * 0.1;
+    blur.style.transform = `translate(${curX - 125}px, ${curY - 125}px)`;
+    requestAnimationFrame(updateCursor);
+}
+updateCursor();
+
+/* Music Logic */
+let music = document.getElementById("bgmusic");
+let isPlaying = false;
+
+function toggleMusic() {
+    if(isPlaying) { music.pause(); document.getElementById("musicBtn").innerText="🎵 Play"; }
+    else { music.play(); document.getElementById("musicBtn").innerText="⏸ Pause"; }
+    isPlaying = !isPlaying;
+}
+
+function startApp() {
+    if(!document.getElementById("name").value || !document.getElementById("age").value) return alert("Isi nama & usia dulu!");
+    document.getElementById("musicModal").style.display = "flex";
+}
+
+function confirmMusic() {
+    music.play(); isPlaying = true;
+    document.getElementById("musicBtn").innerText="⏸ Pause";
+    document.getElementById("musicModal").style.display = "none";
+    document.getElementById("page1").classList.remove("active");
+    
+    // Setup Infinite Gallery
+    const track = document.getElementById('track');
+    track.innerHTML += track.innerHTML; // Duplikasi isi untuk loop mulus
+
+    setTimeout(() => {
+        document.getElementById("page2").classList.add("active");
+        typeTitle();
+    }, 500);
+}
+
+function typeTitle() {
+    const name = document.getElementById("name").value;
+    const age = document.getElementById("age").value;
+    let text = `Barakallahu fii Umrik, ${name}!`;
+    let i = 0;
+    
+    const itv = setInterval(() => {
+        document.getElementById("title").innerText += text[i++];
+        if(i >= text.length) {
+            clearInterval(itv);
+            document.getElementById("sub").innerText = `Miladuki Sa'idy ke-${age} Tahun`;
+            showWishes();
+        }
+    }, 100);
+}
+
+function showWishes() {
+    const data = [
+        "🤲 Semoga Allah memberkahi sisa usia kakak dan menjaga setiap langkah kakak, meski saat tak ada yang melihatnya.",
+        "✨ Semoga setiap urusan kakak dimudahkan oleh-Nya supaya hati kakak selalu ditenangkan oleh Allah, bukan oleh dunia.",
+        "🌙 Jika lelah datang kepada-nya, supaya Allah yang langsung menguatkan kakak.",
+        "🤍 Semoga kakak selalu dipertemukan dengan hal-hal yang membuatmu semakin dekat kepada-Nya dan Menjadi pribadi yang lebih shalihah, bahagai dunia dan akhirat"
+    ];
+    let container = document.getElementById("wish-container");
+    
+    data.forEach((txt, idx) => {
+        setTimeout(() => {
+            let d = document.createElement("div");
+            d.className = "card";
+            d.innerText = txt;
+            container.appendChild(d);
+            if(idx === data.length - 1) {
+                setTimeout(() => document.getElementById("galleryCard").style.display="block", 1000);
+            }
+        }, idx * 1000);
+    });
+}
+
+function openAamiin() { document.getElementById("aamiinModal").style.display="flex"; }
+function closeAamiin() { document.getElementById("aamiinModal").style.display="none"; }
+</script>
+</body>
+</html>
